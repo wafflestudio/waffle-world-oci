@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dicoco-waffice-reminder
+spec:
+  schedule: "0 10 * * *"
+  timeZone: Asia/Seoul
+  concurrencyPolicy: Forbid
+  suspend: false
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          nodeSelector:
+            kubernetes.io/arch: arm64
+          restartPolicy: Never
+          containers:
+            - name: ops-reminder
+              image: yny.ocir.io/ax1dvc8vmenm/discord-bot
+              imagePullPolicy: Always
+              command: ["/ops-reminder"]
+              args: ["-mode", "daily", "-send"]
+              env:
+                - name: OPS_REMINDER_PROFILE
+                  value: waffice
+                - name: DISCORD_USER_MAP_JSON
+                  valueFrom:
+                    secretKeyRef:
+                      name: dicoco-waffice-reminder
+                      key: discord_user_map_json
+                - name: NOTION_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: discord-bot
+                      key: notion_token
+                - name: OPENROUTER_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: discord-bot
+                      key: openrouter_key
+                - name: OPENROUTER_MODEL
+                  value: openai/gpt-4.1-mini
+                - name: NOTION_MEETING_DATA_SOURCE_ID
+                  value: "27970e37-e9c7-80cd-a8f0-000b55e32cf8"
+                - name: DISCORD_SOURCE_CHANNEL_ID
+                  value: "1496835457726681208"
+                - name: DISCORD_REMINDER_CHANNEL_ID
+                  value: "1496835457726681208"
+              volumeMounts:
+                - name: discord-bot-secret
+                  mountPath: /var/run/secrets/discord-bot
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+          volumes:
+            - name: discord-bot-secret
+              secret:
+                secretName: discord-bot
