@@ -7,4 +7,4 @@ resources:
 
 images:
 - name: yny.ocir.io/ax1dvc8vmenm/waffice-dev/waffice-server
-  newTag: 20260929-142005
+  newTag: 20261128-163201
