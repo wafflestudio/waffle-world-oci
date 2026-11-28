@@ -5,6 +5,8 @@ resources:
 - discord-bot.yaml
 - discord-bot-secret.yaml
 - ops-reminder-cronjob.yaml
+- waffice-reminder-secret.yaml
+- waffice-reminder-cronjob.yaml
 
 images:
 - name: yny.ocir.io/ax1dvc8vmenm/discord-bot
