@@ -6,7 +6,8 @@ resources:
 - allclear-secret.yaml
 - allclear-valkey.yaml
 - allclear-web.yaml
+- allclear-web-prisma-migrate.yaml
 
 images:
 - name: yny.ocir.io/ax1dvc8vmenm/allclear-prod/allclear-web
-  newTag: 37426380625-1
+  newTag: 46560789613-1
