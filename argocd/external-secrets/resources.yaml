@@ -6,9 +6,22 @@ metadata:
 spec:
   provider:
     oracle:
-      # OKE 노드의 instance principal을 사용하여 인증
-      principalType: InstancePrincipal
+      # ESO 전용 IAM 사용자(eso-vault-reader)의 API key로 인증
+      principalType: UserPrincipal
+      auth:
+        user: ocid1.user.oc1..aaaaaaaah52jq4zlma5vtletxs5geeanoeoeauhnyymkak3ue7ed62hcwfpa
+        tenancy: ocid1.tenancy.oc1..aaaaaaaajzflhdho73h4er3roso57ebq4jpwt7n5uxg7rrgdnzmjtyeaogxa
+        # 이 Secret은 git으로 관리하지 않고 클러스터에 직접 생성한다.
+        secretRef:
+          privatekey:
+            name: oci-eso-credentials
+            namespace: external-secrets
+            key: privateKey
+          fingerprint:
+            name: oci-eso-credentials
+            namespace: external-secrets
+            key: fingerprint
       # OCI Vault가 있는 리전
       region: ap-chuncheon-1
-      # Vault OCID (실제 값으로 교체 필요)
+      # Vault OCID
       vault: ocid1.vault.oc1.ap-chuncheon-1.gjuywcghaafim.ab4w4ljrb7curgwlstbr3usvz6daquzjl2ct36rli7oqaieuobvppiardxzq
