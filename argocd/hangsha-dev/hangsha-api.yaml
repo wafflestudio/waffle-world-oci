@@ -49,6 +49,9 @@ spec:
               path: /api/v1/health
               port: 8080
             failureThreshold: 20
+          envFrom:
+            - secretRef:
+                name: hangsha-dev
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: "dev"
