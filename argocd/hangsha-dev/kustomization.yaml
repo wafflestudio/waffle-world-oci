@@ -6,6 +6,7 @@ resources:
 - hangsha-crawler.yaml
 - hangsha-kiwi.yaml
 - hangsha-manticore.yaml
+- hangsha-secret.yaml
 - hangsha-valkey.yaml
 
 images:
