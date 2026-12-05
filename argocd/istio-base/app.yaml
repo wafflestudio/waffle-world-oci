@@ -23,4 +23,4 @@ spec:
   source:
     repoURL: https://blob.istio.io/istio-release/charts
     chart: base
-    targetRevision: 1.29.2
+    targetRevision: 1.32.1
