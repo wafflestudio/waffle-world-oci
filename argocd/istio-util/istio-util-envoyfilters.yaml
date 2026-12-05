@@ -77,7 +77,7 @@ spec:
       routeConfiguration:
         vhost:
           route:
-            name: prod-snutt-timetable-route
+            name: snutt-timetable-route
     patch:
       operation: MERGE
       value:
