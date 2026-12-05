@@ -52,3 +52,20 @@ spec:
   - route:
     - destination:
         host: argocd-server
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  namespace: istio-ingress
+  name: welcomehome-redirect
+spec:
+  gateways:
+  - istio-ingress/waffle-ingressgateway
+  hosts:
+  - welcomehome.wafflestudio.com
+  http:
+  - redirect:
+      scheme: https
+      authority: docs.google.com
+      uri: /forms/d/e/1FAIpQLSfvInwA0-RHHFSqaRgwEcKFUn3sB7436D-MKyUjKiZpW2PFxw/viewform
+      redirectCode: 302
