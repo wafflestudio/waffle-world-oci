@@ -17,7 +17,7 @@ spec:
       labels:
         istio-injection: enabled
   sources:
-  - repoURL: https://istio-release.storage.googleapis.com/charts
+  - repoURL: https://blob.istio.io/istio-release/charts
     chart: gateway
     targetRevision: 1.29.2
     helm:

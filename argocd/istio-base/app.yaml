@@ -21,6 +21,6 @@ spec:
     - CreateNamespace=true
     - ServerSideApply=true
   source:
-    repoURL: https://istio-release.storage.googleapis.com/charts
+    repoURL: https://blob.istio.io/istio-release/charts
     chart: base
     targetRevision: 1.29.2

@@ -17,7 +17,7 @@ spec:
     name: in-cluster
     namespace: istio-system
   sources:
-  - repoURL: https://istio-release.storage.googleapis.com/charts
+  - repoURL: https://blob.istio.io/istio-release/charts
     chart: istiod
     targetRevision: 1.29.2
     helm:
