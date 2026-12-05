@@ -27,7 +27,7 @@ spec:
           # 4) 대시보드용 집계(snutt_metrics) 갱신
           initContainers:
             - name: replicate
-              image: docker.io/slingdata/sling:1.6.5-arm64
+              image: docker.io/slingdata/sling:1.6.8-arm64
               args: ["run", "-r", "/config/replication.yaml"]
               env: &env
                 - name: HOME
@@ -59,20 +59,20 @@ spec:
                   cpu: 1000m
                   memory: 1Gi
             - name: replicate-ev
-              image: docker.io/slingdata/sling:1.6.5-arm64
+              image: docker.io/slingdata/sling:1.6.8-arm64
               args: ["run", "-r", "/config/replication-ev.yaml"]
               env: *env
               volumeMounts: *mounts
               resources: *resources
             - name: apply-views
-              image: docker.io/slingdata/sling:1.6.5-arm64
+              image: docker.io/slingdata/sling:1.6.8-arm64
               args: ["conns", "exec", "BIGQUERY", "/config/views.sql"]
               env: *env
               volumeMounts: *mounts
               resources: *resources
           containers:
             - name: build-metrics
-              image: docker.io/slingdata/sling:1.6.5-arm64
+              image: docker.io/slingdata/sling:1.6.8-arm64
               args: ["conns", "exec", "BIGQUERY", "/config/metrics.sql"]
               env: *env
               volumeMounts: *mounts
