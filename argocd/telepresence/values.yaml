@@ -55,3 +55,6 @@ agent:
 
 intercept:
   allowGlobalIntercepts: false
+
+usage:
+  enabled: false
