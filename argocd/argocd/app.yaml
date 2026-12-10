@@ -17,7 +17,7 @@ spec:
     namespace: argocd
   sources:
   - repoURL: https://argoproj.github.io/argo-helm
-    targetRevision: 10.20.4
+    targetRevision: 10.20.9
     chart: argo-cd
     helm:
       valueFiles:
