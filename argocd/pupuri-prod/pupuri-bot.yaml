@@ -26,6 +26,21 @@ spec:
       containers:
         - image: yny.ocir.io/ax1dvc8vmenm/pupuri-prod/pupuri-bot
           name: pupuri-bot
+          env:
+            - name: SLACK_ENABLED
+              value: "false"
+            - name: DISCORD_ENABLED
+              value: "true"
+            - name: DISCORD_APPLICATION_ID
+              value: "1582792660815450335"
+            - name: DISCORD_GUILD_ID
+              value: "1496684926437691392"
+            # Start with team-infra. Change to deploy-watcher after a live test.
+            - name: DISCORD_DEPLOY_CHANNEL_ID
+              value: "1499456657527279646"
+          envFrom:
+            - secretRef:
+                name: pupuri-runtime
           resources:
             requests:
               cpu: 20m
