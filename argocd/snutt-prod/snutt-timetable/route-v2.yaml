@@ -1,0 +1,15 @@
+- op: replace
+  path: /spec/http/0/route/0/destination/host
+  value: snutt-api
+- op: add
+  path: /spec/http/0/corsPolicy/allowHeaders/-
+  value: authorization
+- op: add
+  path: /spec/http/0/corsPolicy/allowHeaders/-
+  value: x-client-key
+- op: add
+  path: /spec/http/0/corsPolicy/allowHeaders/-
+  value: x-client-platform
+- op: add
+  path: /spec/http/0/corsPolicy/allowHeaders/-
+  value: x-language

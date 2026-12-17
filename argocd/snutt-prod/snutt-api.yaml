@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snutt-api
+  labels:
+    app: snutt-api
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: snutt-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 0
+  revisionHistoryLimit: 4
+  template:
+    metadata:
+      labels:
+        app: snutt-api
+    spec:
+      serviceAccountName: snutt-api
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      containers:
+        - image: yny.ocir.io/ax1dvc8vmenm/snutt-prod/snutt-api
+          name: snutt-api
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            timeoutSeconds: 3
+            failureThreshold: 5
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            failureThreshold: 30
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+            - name: SNUTT_SCHEDULING_ENABLED
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: snutt-v2
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: snutt-api
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: snutt-api
+spec:
+  type: ClusterIP
+  selector:
+    app: snutt-api
+  ports:
+    - port: 80
+      targetPort: 8080

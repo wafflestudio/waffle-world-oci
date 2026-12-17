@@ -1,0 +1,45 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: snutt-timetable-freeze
+spec:
+  selector:
+    matchLabels:
+      app: snutt-timetable
+  action: DENY
+  rules:
+    - to:
+        - operation:
+            ports: ["8080"]
+            notMethods: ["GET", "HEAD", "OPTIONS"]
+    - to:
+        - operation:
+            ports: ["8080"]
+            notPaths:
+              - /actuator/health/*
+              - /v1/configs
+              - /configs
+              - /v1/tables
+              - /tables
+              - /v1/tables/*
+              - /tables/*
+              - /v1/users/me
+              - /users/me
+              - /v1/user/info
+              - /user/info
+              - /v1/semesters/status
+              - /semesters/status
+              - /v1/themes
+              - /themes
+              - /v1/notification/count
+              - /notification/count
+              - /v1/course_books
+              - /course_books
+              - /v1/course_books/recent
+              - /course_books/recent
+              - /v1/tags/*
+              - /tags/*
+              - /v1/popups
+              - /popups
+              - /v1/buildings
+              - /buildings

@@ -1,0 +1,30 @@
+- op: add
+  path: /spec/http/0/match
+  value:
+    - method:
+        regex: 'GET|HEAD'
+      uri:
+        regex: '^/(v1/)?tables(/(recent|[a-fA-F0-9]{24}|[0-9]{4}/[1-4]))?$'
+    - method:
+        regex: 'GET|HEAD'
+      uri:
+        regex: '^/(v1/)?(configs|users/me|user/info|semesters/status|themes|notification/count)$'
+    - method:
+        regex: 'GET|HEAD'
+      uri:
+        regex: '^/(v1/)?(course_books(/recent)?|tags/[0-9]{4}/[1-4](/update_time)?|popups|buildings)$'
+    - method:
+        exact: OPTIONS
+- op: add
+  path: /spec/http/-
+  value:
+    name: snutt-maintenance
+    directResponse:
+      status: 503
+      body:
+        string: '{"errcode":0,"title":"서버 점검 안내","displayTitle":"서버 점검 안내","message":"서버 점검 중입니다.","displayMessage":"점검이 끝난 뒤 다시 시도해 주세요."}'
+    headers:
+      response:
+        set:
+          content-type: application/json
+          cache-control: no-store
