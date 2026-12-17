@@ -2,19 +2,11 @@
   path: /spec/http/0/match
   value:
     - method:
-        regex: 'GET|HEAD'
-      uri:
-        regex: '^/(v1/)?tables(/(recent|[a-fA-F0-9]{24}|[0-9]{4}/[1-4]))?$'
+        regex: 'GET|HEAD|OPTIONS'
     - method:
-        regex: 'GET|HEAD'
+        exact: POST
       uri:
-        regex: '^/(v1/)?(configs|users/me|user/info|semesters/status|themes|notification/count)$'
-    - method:
-        regex: 'GET|HEAD'
-      uri:
-        regex: '^/(v1/)?(course_books(/recent)?|tags/[0-9]{4}/[1-4](/update_time)?|popups|buildings)$'
-    - method:
-        exact: OPTIONS
+        regex: '^/((v1/)?(search_query|themes/search)|v2/lectures/search)$'
 - op: add
   path: /spec/http/-
   value:

@@ -11,8 +11,9 @@ spec:
     - to:
         - operation:
             ports: ["8080"]
-            notMethods: ["GET", "HEAD"]
+            notMethods: ["GET", "HEAD", "OPTIONS", "POST"]
     - to:
         - operation:
             ports: ["8080"]
-            notPaths: ["/health-check", "/v1/lectures/ids"]
+            methods: ["POST"]
+            notPaths: ["/v1/users/me/lectures/latest"]
