@@ -5,7 +5,7 @@ metadata:
   labels:
     app: snutt-batch-sugang-snu-sync
 spec:
-  suspend: true
+  suspend: false
   startingDeadlineSeconds: 120
   concurrencyPolicy: Forbid
   timeZone: Asia/Seoul
@@ -48,7 +48,7 @@ metadata:
   labels:
     app: snutt-batch-vacancy-notification
 spec:
-  suspend: true
+  suspend: false
   startingDeadlineSeconds: 120
   concurrencyPolicy: Forbid
   timeZone: Asia/Seoul
