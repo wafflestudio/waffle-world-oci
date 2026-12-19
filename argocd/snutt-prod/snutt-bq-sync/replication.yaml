@@ -1,40 +1,126 @@
-# snutt v1(Mongo) → BigQuery snutt_raw_v1 전체 덮어쓰기 적재.
-# v2 전환 시 source를 MySQL 연결로, object를 snutt_raw_v2로 바꾸고 streams를 v2 테이블로 교체한다.
-source: SNUTT_MONGO
+# snutt v2(MySQL snutt_v2_prod) → BigQuery snutt_raw_v2 전체 덮어쓰기 적재.
+# 이메일, 비밀번호, 소셜 계정 식별자, 기기·푸시 토큰, 친구 표시 이름, 강의평 본문과 신고 내용은 적재하지 않는다.
+# 로그인 방식은 여부만, 강의평 본문은 글자 수만 남긴다.
+# v1 원본(snutt_raw_v1)은 전환 전 기록으로 남겨 두고 더 갱신하지 않는다.
+source: SNUTT_MYSQL
 target: BIGQUERY
 
 defaults:
   mode: full-refresh
-  object: snutt_raw_v1.{stream_table}
+
+# semester는 TINYINT라 sling이 bool로 읽지 않도록 정수로 바꿔 꺼낸다.
 
 streams:
-  # 이메일, 비밀번호, 소셜 계정 식별자는 적재하지 않고 로그인 방식 여부만 남긴다.
-  snutt.users:
+  # idv1은 v1 사용자 ObjectId다. snutt_raw_v1과 이어 볼 때 쓴다.
+  user:
+    object: snutt_raw_v2.user
+    sql: |
+      SELECT u.id, u.idv1, u.nickname, u.nickname_tag,
+             u.is_email_verified = 1 AS is_email_verified, u.active = 1 AS active, u.is_admin = 1 AS is_admin,
+             u.local_id IS NOT NULL AS has_local_login,
+             EXISTS (SELECT 1 FROM user_social_auth s WHERE s.user_id = u.id AND s.provider = 'APPLE') AS has_apple_login,
+             EXISTS (SELECT 1 FROM user_social_auth s WHERE s.user_id = u.id AND s.provider = 'GOOGLE') AS has_google_login,
+             EXISTS (SELECT 1 FROM user_social_auth s WHERE s.user_id = u.id AND s.provider = 'KAKAO') AS has_kakao_login,
+             EXISTS (SELECT 1 FROM user_social_auth s WHERE s.user_id = u.id AND s.provider = 'FACEBOOK') AS has_facebook_login,
+             u.last_login_at, u.notification_checked_at, u.created_at, u.updated_at
+      FROM `user` u
     columns:
-      regDate: timestamp
-      notificationCheckedAt: timestamp
-      lastLoginTimestamp: bigint
-    source_options:
-      flatten: 1
-      jq: >-
-        {_id, nickname, active, isAdmin, isEmailVerified, regDate, lastLoginTimestamp, notificationCheckedAt,
-         has_local: (.credential.localId != null), has_facebook: (.credential.fbId != null),
-         has_apple: (.credential.appleSub != null), has_google: (.credential.googleSub != null),
-         has_kakao: (.credential.kakaoSub != null)}
-
-  # lecture_list는 JSON 컬럼으로 적재한다. (sling의 jq는 Mongo 배열 필드를 다루지 못한다)
-  snutt.timetables:
-    columns:
+      is_email_verified: bool
+      active: bool
+      is_admin: bool
+      has_local_login: bool
+      has_apple_login: bool
+      has_google_login: bool
+      has_kakao_login: bool
+      has_facebook_login: bool
+      last_login_at: timestamp
+      notification_checked_at: timestamp
+      created_at: timestamp
       updated_at: timestamp
-    source_options:
-      flatten: 1
 
-  # 친구 관계. 친구에게 붙인 표시 이름(from/toUserDisplayName)은 적재하지 않는다.
-  # 요청을 거절하거나 친구를 끊으면 문서가 지워진다.
-  snutt.friend:
+  timetable:
+    object: snutt_raw_v2.timetable
+    sql: |
+      SELECT id, user_id, year, CAST(semester AS SIGNED) AS semester, title, theme_id, is_primary = 1 AS is_primary, created_at, updated_at
+      FROM timetable
     columns:
-      createdAt: timestamp
-      updatedAt: timestamp
-    source_options:
-      flatten: 1
-      jq: '{_id, fromUserId, toUserId, isAccepted, createdAt, updatedAt}'
+      is_primary: bool
+      created_at: timestamp
+      updated_at: timestamp
+
+  # lecture_id가 NULL이면 사용자가 직접 만든 강의다. 사용자가 바꾼 값(overrides) 중 강의명과 학점만 꺼낸다.
+  # idv1은 v1 강의 항목 ObjectId다(v2에서 추가한 항목은 추가할 때 만든 ObjectId). 추가 시각을 구할 때 쓴다.
+  timetable_lecture:
+    object: snutt_raw_v2.timetable_lecture
+    sql: |
+      SELECT id, idv1, timetable_id, lecture_id,
+             CASE WHEN JSON_TYPE(JSON_EXTRACT(overrides, '$.courseTitle')) = 'STRING'
+                  THEN JSON_UNQUOTE(JSON_EXTRACT(overrides, '$.courseTitle')) END AS override_course_title,
+             CASE WHEN JSON_TYPE(JSON_EXTRACT(overrides, '$.credit')) IN ('INTEGER', 'UNSIGNED INTEGER')
+                  THEN CAST(JSON_EXTRACT(overrides, '$.credit') AS SIGNED) END AS override_credit,
+             created_at, updated_at
+      FROM timetable_lecture
+    columns:
+      created_at: timestamp
+      updated_at: timestamp
+
+  # 학기별 개설 강의(공개 정보). 비고(remark)는 길어서 뺀다.
+  lecture:
+    object: snutt_raw_v2.lecture
+    sql: |
+      SELECT id, course_id, year, CAST(semester AS SIGNED) AS semester, course_number, lecture_number, course_title, instructor,
+             department, academic_year, category, classification, credit, quota, created_at, updated_at
+      FROM lecture
+    columns:
+      created_at: timestamp
+      updated_at: timestamp
+
+  # 과목(과목번호+교수). 강의평은 과목 단위로 달린다.
+  course:
+    object: snutt_raw_v2.course
+    sql: |
+      SELECT id, course_number, instructor, title, department, eval_count, avg_rating, created_at, updated_at
+      FROM course
+    columns:
+      avg_rating: float
+      created_at: timestamp
+      updated_at: timestamp
+
+  evaluation:
+    object: snutt_raw_v2.evaluation
+    sql: |
+      SELECT id, course_id, user_id, year, CAST(semester AS SIGNED) AS semester, CHAR_LENGTH(content) AS content_length,
+             grade_satisfaction, teaching_skill, gains, life_balance, rating, like_count,
+             is_hidden = 1 AS is_hidden, is_reported = 1 AS is_reported, from_snuev = 1 AS from_snuev,
+             created_at, updated_at
+      FROM evaluation
+    columns:
+      grade_satisfaction: float
+      teaching_skill: float
+      gains: float
+      life_balance: float
+      rating: float
+      is_hidden: bool
+      is_reported: bool
+      from_snuev: bool
+      created_at: timestamp
+      updated_at: timestamp
+
+  evaluation_like:
+    object: snutt_raw_v2.evaluation_like
+    sql: |
+      SELECT id, evaluation_id, user_id, created_at
+      FROM evaluation_like
+    columns:
+      created_at: timestamp
+
+  # 요청을 거절하거나 친구를 끊으면 행이 지워진다.
+  friend:
+    object: snutt_raw_v2.friend
+    sql: |
+      SELECT id, from_user_id, to_user_id, is_accepted = 1 AS is_accepted, created_at, updated_at
+      FROM friend
+    columns:
+      is_accepted: bool
+      created_at: timestamp
+      updated_at: timestamp

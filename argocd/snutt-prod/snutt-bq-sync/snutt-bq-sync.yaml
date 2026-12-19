@@ -23,8 +23,7 @@ spec:
             kubernetes.io/arch: arm64
           restartPolicy: OnFailure
           serviceAccountName: snutt-bq-sync
-          # 1) snutt Mongo → snutt_raw_v1  2) snutt-ev MySQL → snutt_raw_v1  3) 계약 view(snutt.*) 갱신
-          # 4) 대시보드용 집계(snutt_metrics) 갱신
+          # 1) snutt v2 MySQL → snutt_raw_v2  2) 계약 view(snutt.*) 갱신  3) 대시보드용 집계(snutt_metrics) 갱신
           initContainers:
             - name: replicate
               image: docker.io/slingdata/sling:1.6.8-arm64
@@ -32,18 +31,13 @@ spec:
               env: &env
                 - name: HOME
                   value: /tmp
-                - name: SNUTT_MONGO
+                - name: SNUTT_MYSQL
                   valueFrom:
                     secretKeyRef:
                       name: snutt-bq-sync
-                      key: SNUTT_MONGO
-                - name: SNUTT_EV_MYSQL
-                  valueFrom:
-                    secretKeyRef:
-                      name: snutt-bq-sync
-                      key: SNUTT_EV_MYSQL
+                      key: SNUTT_MYSQL
                 - name: BIGQUERY
-                  value: '{type: bigquery, project: snutt-792f1, dataset: snutt_raw_v1, location: US, key_file: /secrets/gcp/key.json}'
+                  value: '{type: bigquery, project: snutt-792f1, dataset: snutt_raw_v2, location: US, key_file: /secrets/gcp/key.json}'
               volumeMounts: &mounts
                 - name: config
                   mountPath: /config
@@ -58,12 +52,6 @@ spec:
                 limits:
                   cpu: 1000m
                   memory: 1Gi
-            - name: replicate-ev
-              image: docker.io/slingdata/sling:1.6.8-arm64
-              args: ["run", "-r", "/config/replication-ev.yaml"]
-              env: *env
-              volumeMounts: *mounts
-              resources: *resources
             - name: apply-views
               image: docker.io/slingdata/sling:1.6.8-arm64
               args: ["conns", "exec", "BIGQUERY", "/config/views.sql"]
