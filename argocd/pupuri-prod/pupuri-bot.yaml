@@ -10,10 +10,8 @@ spec:
     matchLabels:
       app: pupuri-bot
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
+    # Keep a single Discord Gateway consumer during rollouts.
+    type: Recreate
   revisionHistoryLimit: 4
   template:
     metadata:
@@ -21,6 +19,7 @@ spec:
         app: pupuri-bot
     spec:
       serviceAccountName: pupuri
+      automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/arch: arm64
       containers:
@@ -38,15 +37,30 @@ spec:
             # Start with team-infra. Change to deploy-watcher after a live test.
             - name: DISCORD_DEPLOY_CHANNEL_ID
               value: "1499456657527279646"
-          envFrom:
-            - secretRef:
-                name: pupuri-runtime
+            - name: DISCORD_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pupuri-runtime
+                  key: DISCORD_BOT_TOKEN
+            - name: GITHUB_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: pupuri-runtime
+                  key: GITHUB_WEBHOOK_SECRET
+            - name: MONGODB_URI
+              value: mongodb://pupuri-mongodb:27017/waffle
+            - name: MONGODB_USERNAME
+              value: pupuri
+            - name: MONGODB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pupuri-mongodb
+                  key: MONGODB_PASSWORD
           resources:
             requests:
               cpu: 20m
               memory: 128Mi
             limits:
-              # Temporary burst headroom until the unbounded dashboard query is fixed.
               memory: 256Mi
           ports:
             - containerPort: 3000

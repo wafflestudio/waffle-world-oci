@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pupuri-weekly-dashboard
+spec:
+  schedule: "20 11 * * 1"
+  timeZone: Asia/Seoul
+  # Enable after testing a Job against team-infra and verifying the new image tag.
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  jobTemplate:
+    spec:
+      # An unsuccessful send may have reached Discord. Avoid an automatic duplicate.
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: pupuri-weekly-dashboard
+          annotations:
+            sidecar.istio.io/inject: "false"
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/arch: arm64
+          containers:
+            - name: weekly-dashboard
+              image: yny.ocir.io/ax1dvc8vmenm/pupuri-prod/pupuri-bot
+              command: ["bun", "/app/dist/weekly-dashboard.js"]
+              env:
+                - name: WEEKLY_PROVIDER
+                  value: discord
+                - name: DISCORD_WEEKLY_CHANNEL_ID
+                  value: "1530903101966647447"
+                - name: GITHUB_ORGANIZATION
+                  value: wafflestudio
+                - name: DISCORD_BOT_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: pupuri-runtime
+                      key: DISCORD_BOT_TOKEN
+                - name: GHP_ACCESS_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: pupuri-runtime
+                      key: GHP_ACCESS_TOKEN
+                - name: MONGODB_URI
+                  value: mongodb://pupuri-mongodb:27017/waffle
+                - name: MONGODB_USERNAME
+                  value: pupuri
+                - name: MONGODB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: pupuri-mongodb
+                      key: MONGODB_PASSWORD
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 256Mi

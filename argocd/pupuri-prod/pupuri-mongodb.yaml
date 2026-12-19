@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pupuri-mongodb-init
+data:
+  create-user.js: |
+    db.createUser({
+      user: 'pupuri',
+      pwd: process.env.MONGODB_PASSWORD,
+      roles: [{ role: 'readWrite', db: 'waffle' }],
+    });
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pupuri-mongodb
+spec:
+  type: ClusterIP
+  selector:
+    app: pupuri-mongodb
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: mongodb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pupuri-mongodb
+spec:
+  serviceName: pupuri-mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pupuri-mongodb
+  template:
+    metadata:
+      labels:
+        app: pupuri-mongodb
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      containers:
+        - name: mongodb
+          image: docker.io/library/mongo:8.0.40
+          args:
+            - --wiredTigerCacheSizeGB=0.25
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: admin
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pupuri-mongodb
+                  key: MONGODB_ROOT_PASSWORD
+            - name: MONGO_INITDB_DATABASE
+              value: waffle
+            - name: MONGODB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pupuri-mongodb
+                  key: MONGODB_PASSWORD
+          ports:
+            - name: mongodb
+              containerPort: 27017
+          startupProbe:
+            tcpSocket:
+              port: mongodb
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: mongodb
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: init
+          configMap:
+            name: pupuri-mongodb-init
+  volumeClaimTemplates:
+    - metadata:
+        name: mongo-data
+      spec:
+        storageClassName: oci-bv
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 50Gi
