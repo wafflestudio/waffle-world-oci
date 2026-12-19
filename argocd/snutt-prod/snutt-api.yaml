@@ -53,7 +53,7 @@ spec:
             - name: SPRING_PROFILES_ACTIVE
               value: "prod"
             - name: SNUTT_SCHEDULING_ENABLED
-              value: "false"
+              value: "true"
           envFrom:
             - secretRef:
                 name: snutt-v2
