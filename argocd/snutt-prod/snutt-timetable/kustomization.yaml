@@ -11,3 +11,6 @@ patches:
     target:
       kind: VirtualService
       name: snutt-timetable
+replicas:
+  - name: snutt-timetable
+    count: 0
