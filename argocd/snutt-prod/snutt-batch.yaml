@@ -1,0 +1,90 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: snutt-batch-sugang-snu-sync
+  labels:
+    app: snutt-batch-sugang-snu-sync
+spec:
+  suspend: true
+  startingDeadlineSeconds: 120
+  concurrencyPolicy: Forbid
+  timeZone: Asia/Seoul
+  schedule: "45 9,21 * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            sidecar.istio.io/inject: "false"
+        spec:
+          nodeSelector:
+            kubernetes.io/arch: arm64
+          restartPolicy: OnFailure
+          serviceAccountName: snutt-batch
+          containers:
+            - image: yny.ocir.io/ax1dvc8vmenm/snutt-prod/snutt-batch
+              name: snutt-batch-sugang-snu-sync
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
+              env:
+                - name: JOB_NAME
+                  value: "sugangSnuSync"
+                - name: SPRING_PROFILES_ACTIVE
+                  value: "prod"
+              envFrom:
+                - secretRef:
+                    name: snutt-v2
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: snutt-batch-vacancy-notification
+  labels:
+    app: snutt-batch-vacancy-notification
+spec:
+  suspend: true
+  startingDeadlineSeconds: 120
+  concurrencyPolicy: Forbid
+  timeZone: Asia/Seoul
+  schedule: "30 8 * * 1-5"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            sidecar.istio.io/inject: "false"
+        spec:
+          nodeSelector:
+            kubernetes.io/arch: arm64
+          restartPolicy: OnFailure
+          serviceAccountName: snutt-batch
+          containers:
+            - image: yny.ocir.io/ax1dvc8vmenm/snutt-prod/snutt-batch
+              name: snutt-batch-vacancy-notification
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
+              env:
+                - name: JOB_NAME
+                  value: "vacancyNotification"
+                - name: SPRING_PROFILES_ACTIVE
+                  value: "prod"
+              envFrom:
+                - secretRef:
+                    name: snutt-v2
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: snutt-batch

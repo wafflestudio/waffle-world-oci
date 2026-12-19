@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snutt-timetable
+spec:
+  template:
+    spec:
+      containers:
+        - name: snutt-timetable
+          env:
+            - name: SNUTT_SCHEDULING_REMINDER
+              value: "-"
+            - name: SNUTT_SCHEDULING_DIARY
+              value: "-"

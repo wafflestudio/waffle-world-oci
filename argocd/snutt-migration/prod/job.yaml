@@ -1,0 +1,12 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: snutt-migration
+spec:
+  template:
+    spec:
+      containers:
+        - name: migration
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
