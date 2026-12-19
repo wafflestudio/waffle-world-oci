@@ -4,3 +4,6 @@ resources:
 - snutt-secret.yaml
 - snutt-api.yaml
 - snutt-batch.yaml
+images:
+- name: yny.ocir.io/ax1dvc8vmenm/snutt-prod/snutt-batch
+  newTag: c8785a56972e
