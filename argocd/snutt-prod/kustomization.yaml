@@ -5,5 +5,7 @@ resources:
 - snutt-api.yaml
 - snutt-batch.yaml
 images:
+- name: yny.ocir.io/ax1dvc8vmenm/snutt-prod/snutt-api
+  newTag: c8785a56972e
 - name: yny.ocir.io/ax1dvc8vmenm/snutt-prod/snutt-batch
   newTag: c8785a56972e
