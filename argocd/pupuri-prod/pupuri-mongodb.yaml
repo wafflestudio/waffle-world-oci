@@ -54,14 +54,14 @@ spec:
             - name: MONGO_INITDB_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: pupuri-mongodb
+                  name: pupuri-bot
                   key: MONGODB_ROOT_PASSWORD
             - name: MONGO_INITDB_DATABASE
               value: waffle
             - name: MONGODB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: pupuri-mongodb
+                  name: pupuri-bot
                   key: MONGODB_PASSWORD
           ports:
             - name: mongodb

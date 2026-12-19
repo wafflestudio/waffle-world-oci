@@ -39,12 +39,12 @@ spec:
                 - name: DISCORD_BOT_TOKEN
                   valueFrom:
                     secretKeyRef:
-                      name: pupuri-runtime
+                      name: pupuri-bot
                       key: DISCORD_BOT_TOKEN
                 - name: GHP_ACCESS_TOKEN
                   valueFrom:
                     secretKeyRef:
-                      name: pupuri-runtime
+                      name: pupuri-bot
                       key: GHP_ACCESS_TOKEN
                 - name: MONGODB_URI
                   value: mongodb://pupuri-mongodb:27017/waffle
@@ -53,7 +53,7 @@ spec:
                 - name: MONGODB_PASSWORD
                   valueFrom:
                     secretKeyRef:
-                      name: pupuri-mongodb
+                      name: pupuri-bot
                       key: MONGODB_PASSWORD
               resources:
                 requests:

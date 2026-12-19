@@ -40,12 +40,12 @@ spec:
             - name: DISCORD_BOT_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: pupuri-runtime
+                  name: pupuri-bot
                   key: DISCORD_BOT_TOKEN
             - name: GITHUB_WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: pupuri-runtime
+                  name: pupuri-bot
                   key: GITHUB_WEBHOOK_SECRET
             - name: MONGODB_URI
               value: mongodb://pupuri-mongodb:27017/waffle
@@ -54,7 +54,7 @@ spec:
             - name: MONGODB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: pupuri-mongodb
+                  name: pupuri-bot
                   key: MONGODB_PASSWORD
           resources:
             requests:
