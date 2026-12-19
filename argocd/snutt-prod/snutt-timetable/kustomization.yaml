@@ -7,10 +7,6 @@ images:
     newTag: "23"
 patches:
   - path: pause-schedulers.yaml
-  - path: freeze.yaml
-    target:
-      kind: VirtualService
-      name: snutt-timetable
   - path: route-v2.yaml
     target:
       kind: VirtualService
