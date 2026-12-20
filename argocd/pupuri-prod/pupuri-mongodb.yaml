@@ -30,6 +30,9 @@ metadata:
 spec:
   serviceName: pupuri-mongodb
   replicas: 1
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   selector:
     matchLabels:
       app: pupuri-mongodb
