@@ -34,9 +34,8 @@ spec:
               value: "1582792660815450335"
             - name: DISCORD_GUILD_ID
               value: "1496684926437691392"
-            # Start with team-infra. Change to deploy-watcher after a live test.
             - name: DISCORD_DEPLOY_CHANNEL_ID
-              value: "1499456657527279646"
+              value: "1523572242473287820" # deploy-watcher
             - name: DISCORD_BOT_TOKEN
               valueFrom:
                 secretKeyRef:
