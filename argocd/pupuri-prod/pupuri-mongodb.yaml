@@ -11,6 +11,12 @@ data:
     });
 ---
 apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pupuri-mongodb
+automountServiceAccountToken: false
+---
+apiVersion: v1
 kind: Service
 metadata:
   name: pupuri-mongodb
@@ -19,7 +25,7 @@ spec:
   selector:
     app: pupuri-mongodb
   ports:
-    - name: mongodb
+    - name: tcp-mongodb
       port: 27017
       targetPort: mongodb
 ---
@@ -30,6 +36,9 @@ metadata:
 spec:
   serviceName: pupuri-mongodb
   replicas: 1
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   selector:
     matchLabels:
       app: pupuri-mongodb
@@ -37,9 +46,9 @@ spec:
     metadata:
       labels:
         app: pupuri-mongodb
-      annotations:
-        sidecar.istio.io/inject: "false"
+        sidecar.istio.io/inject: "true"
     spec:
+      serviceAccountName: pupuri-mongodb
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/arch: arm64

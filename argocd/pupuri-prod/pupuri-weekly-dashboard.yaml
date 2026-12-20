@@ -1,3 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pupuri-weekly-dashboard
+automountServiceAccountToken: false
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -18,9 +24,11 @@ spec:
         metadata:
           labels:
             app: pupuri-weekly-dashboard
+            sidecar.istio.io/inject: "true"
           annotations:
-            sidecar.istio.io/inject: "false"
+            sidecar.istio.io/nativeSidecar: "true"
         spec:
+          serviceAccountName: pupuri-weekly-dashboard
           automountServiceAccountToken: false
           restartPolicy: Never
           nodeSelector:
