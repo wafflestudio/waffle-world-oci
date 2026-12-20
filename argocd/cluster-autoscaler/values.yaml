@@ -7,6 +7,9 @@ image:
   tag: 1.34.2-252
   pullPolicy: IfNotPresent
 
+# 노드 풀 1.35 업그레이드(#210) 동안 일시 중지. 작업이 끝나면 이 항목을 제거한다.
+replicaCount: 0
+
 # 3. 오토스케일링 대상 그룹 (노드 풀)
 autoscalingGroups:
   - name: ocid1.nodepool.oc1.ap-chuncheon-1.aaaaaaaapyujbllqf4cmj7jwhinp7m6ycezimsqmfmnvitdwnnokdhjksl6q # Pool 1
