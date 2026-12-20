@@ -17,7 +17,6 @@ spec:
     metadata:
       labels:
         app: pupuri-bot
-        sidecar.istio.io/inject: "true"
     spec:
       serviceAccountName: pupuri
       automountServiceAccountToken: false

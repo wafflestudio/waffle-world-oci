@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
 - pupuri-bot.yaml
 - pupuri-mongodb.yaml
-- pupuri-mongodb-security.yaml
 - pupuri-bot-secret.yaml
 - pupuri-weekly-dashboard.yaml
 
