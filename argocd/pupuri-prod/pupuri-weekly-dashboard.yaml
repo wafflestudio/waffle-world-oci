@@ -5,8 +5,7 @@ metadata:
 spec:
   schedule: "20 11 * * 1"
   timeZone: Asia/Seoul
-  # Enable after testing a Job against team-infra and verifying the new image tag.
-  suspend: true
+  suspend: false
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
   jobTemplate:
