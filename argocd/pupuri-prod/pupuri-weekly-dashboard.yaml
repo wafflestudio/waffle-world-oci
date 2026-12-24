@@ -49,7 +49,7 @@ spec:
                   valueFrom:
                     secretKeyRef:
                       name: pupuri-bot
-                      key: WACRUIT_BOT_TOKEN
+                      key: bot_token
                       optional: true
                 - name: MONGODB_URI
                   value: mongodb://pupuri-mongodb:27017/waffle
