@@ -45,6 +45,12 @@ spec:
                     secretKeyRef:
                       name: pupuri-bot
                       key: GHP_ACCESS_TOKEN
+                - name: WACRUIT_BOT_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: pupuri-bot
+                      key: bot_token
+                      optional: true
                 - name: MONGODB_URI
                   value: mongodb://pupuri-mongodb:27017/waffle
                 - name: MONGODB_USERNAME
