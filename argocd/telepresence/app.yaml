@@ -24,7 +24,7 @@ spec:
   sources:
   - repoURL: ghcr.io/telepresenceio
     chart: telepresence-oss
-    targetRevision: 2.35.0
+    targetRevision: 2.35.1
     helm:
       releaseName: traffic-manager
       valueFiles:
