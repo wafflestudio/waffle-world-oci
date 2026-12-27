@@ -7,6 +7,5 @@ configMapGenerator:
 - name: snutt-bq-sync-config
   files:
   - replication.yaml
-  - replication-ev.yaml
   - views.sql
   - metrics.sql
