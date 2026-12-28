@@ -10,4 +10,4 @@ resources:
 
 images:
 - name: yny.ocir.io/ax1dvc8vmenm/discord-bot
-  newTag: 88966bcd8a97888a2f33c4c5375810a8bddb43eb
+  newTag: db2f081fb516e063d5c5656bde462b7f8a5a4b76
